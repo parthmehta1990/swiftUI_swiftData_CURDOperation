@@ -15,10 +15,12 @@ struct DayGeneralView: View {
     
     @State var isPresented: Bool = false
     
+    @State var searchText = ""
+    
     var body: some View {
 
         NavigationStack {
-            List(journalEntrys) { journalEntry in
+            List(searchResults) { journalEntry in
                 NavigationLink(destination: EditJournalEntryView(editingJournalEntry:journalEntry)) {
                     JournalEntryRowView(rowJournalEntry:journalEntry)
                 }
@@ -34,8 +36,16 @@ struct DayGeneralView: View {
                 .sheet(isPresented: $isPresented){
                     CreateJournalEntryView()
                 }
-        }
+        }.searchable(text: $searchText)
 
+    }
+    
+    var searchResults: [JournalEntry] {
+        if searchText.isEmpty {
+            return journalEntrys
+        } else {
+            return journalEntrys.filter{$0.title.lowercased().contains(searchText.lowercased())||$0.text.lowercased().contains(searchText.lowercased())}
+        }
     }
 }
 
